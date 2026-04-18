@@ -1,17 +1,16 @@
-version: "3.9"
-
 services:
   # ── Microservicio de Tweets ─────────────────────────────────────────────────
   tweets-server:
     build:
-      context: ./server
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: server/Dockerfile
     container_name: tweets-microservice
     ports:
       - "3000:3000"
     environment:
       PORT: 3000
       DB_PATH: /app/data/tweets.db
+      OPENAPI_SPEC_PATH: /app/smithy/build/smithy/source/openapi/TweetsService.openapi.json
     volumes:
       # Persistir la base de datos SQLite fuera del contenedor
       - tweets_data:/app/data

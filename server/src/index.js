@@ -18,18 +18,17 @@ const tweetsRouter = require("./routes/tweets");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Ruta al spec OpenAPI generado por `smithy build`
-const OPENAPI_SPEC = path.resolve(
-  __dirname,
-  "..",
-  "..",
-  "smithy",
-  "build",
-  "smithy",
-  "source",
-  "openapi",
-  "TweetsService.openapi.json"
-);
+// Ruta al spec OpenAPI generado por `smithy build`.
+// OPENAPI_SPEC_PATH puede sobreescribirse via variable de entorno
+// (necesario en Docker donde WORKDIR es /app y el spec está en /app/smithy/...)
+const OPENAPI_SPEC =
+  process.env.OPENAPI_SPEC_PATH ||
+  path.resolve(
+    __dirname,
+    "..", "..",
+    "smithy", "build", "smithy", "source", "openapi",
+    "TweetsService.openapi.json"
+  );
 
 // ── Middleware base ───────────────────────────────────────────────────────────
 app.use(express.json());

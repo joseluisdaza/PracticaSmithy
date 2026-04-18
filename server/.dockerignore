@@ -1,4 +1,24 @@
+# Dependencias (se instalan dentro del contenedor)
 node_modules
-data
+server/node_modules
+client/node_modules
+
+# Base de datos local
+server/data
 *.db
+
+# Variables de entorno
 .env
+.env.local
+
+# Smithy: solo el build output del openapi es necesario, ignorar el resto
+smithy/build/smithy/classpath.json
+smithy/build/smithy/source/build-info
+smithy/build/smithy/source/model
+smithy/build/smithy/source/sources
+
+# Git y editor
+.git
+.gitignore
+.vscode
+.idea
