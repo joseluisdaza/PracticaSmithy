@@ -1,0 +1,152 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Tweets Microservice — REST Client
+# Contrato definido en: smithy/model/tweets.smithy
+#
+# Requiere la extensión "REST Client" de VS Code (humao.rest-client)
+# Servidor: node server/src/index.js  →  http://localhost:3000
+# ═══════════════════════════════════════════════════════════════════════════════
+
+@baseUrl = http://localhost:3000
+
+# Reemplaza este valor con el id real devuelto por CreateTweet
+@tweetId = 74771a23-fbed-452c-9912-8b11f36ed85d
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# HEALTH CHECK
+# ───────────────────────────────────────────────────────────────────────────────
+
+### GET /health — Verificar que el servidor está corriendo
+GET {{baseUrl}}/health
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# CREATE TWEET  — Smithy: CreateTweet  (POST /tweets  → 201)
+# ───────────────────────────────────────────────────────────────────────────────
+
+### Crear tweet de user_001
+POST {{baseUrl}}/tweets
+Content-Type: application/json
+
+{
+  "userId": "user_001",
+  "message": "¡Hola mundo desde el microservicio de Tweets! 🚀 #Smithy #NodeJS"
+}
+
+###
+
+### Crear tweet de user_002
+POST {{baseUrl}}/tweets
+Content-Type: application/json
+
+{
+  "userId": "user_002",
+  "message": "Node.js + Smithy = APIs bien definidas 💪 #CloudComputing"
+}
+
+###
+
+### Crear tweet de user_001 (segundo)
+POST {{baseUrl}}/tweets
+Content-Type: application/json
+
+{
+  "userId": "user_001",
+  "message": "Segundo tweet del user_001. Los microservicios molan 🎯"
+}
+
+###
+
+### ⚠️ Error 400 — mensaje vacío
+POST {{baseUrl}}/tweets
+Content-Type: application/json
+
+{
+  "userId": "user_001",
+  "message": ""
+}
+
+###
+
+### ⚠️ Error 400 — falta userId
+POST {{baseUrl}}/tweets
+Content-Type: application/json
+
+{
+  "message": "Tweet sin userId"
+}
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# LIST TWEETS  — Smithy: ListTweets  (GET /tweets  → 200)
+# ───────────────────────────────────────────────────────────────────────────────
+
+### Listar todos los tweets (ordenados por fecha descendente)
+GET {{baseUrl}}/tweets
+
+###
+
+### Filtrar tweets de user_001  (?userId=)
+GET {{baseUrl}}/tweets?userId=user_001
+
+###
+
+### Filtrar tweets de user_002
+GET {{baseUrl}}/tweets?userId=user_002
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# GET TWEET  — Smithy: GetTweet  (GET /tweets/:id  → 200)
+# ───────────────────────────────────────────────────────────────────────────────
+
+### Obtener tweet por ID  (reemplaza @tweetId arriba)
+GET {{baseUrl}}/tweets/{{tweetId}}
+
+###
+
+### ⚠️ Error 404 — ID inexistente
+GET {{baseUrl}}/tweets/id-que-no-existe-000
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# UPDATE TWEET  — Smithy: UpdateTweet  (PUT /tweets/:id  → 200)
+# ───────────────────────────────────────────────────────────────────────────────
+
+### Actualizar mensaje del tweet
+PUT {{baseUrl}}/tweets/{{tweetId}}
+Content-Type: application/json
+
+{
+  "message": "Tweet actualizado ✏️ — ¡Smithy hace el contrato más claro!"
+}
+
+###
+
+### ⚠️ Error 400 — falta message
+PUT {{baseUrl}}/tweets/{{tweetId}}
+Content-Type: application/json
+
+{}
+
+###
+
+### ⚠️ Error 404 — ID inexistente
+PUT {{baseUrl}}/tweets/id-que-no-existe-000
+Content-Type: application/json
+
+{
+  "message": "Este tweet no existe"
+}
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# DELETE TWEET  — Smithy: DeleteTweet  (DELETE /tweets/:id  → 200)
+# ───────────────────────────────────────────────────────────────────────────────
+
+### Eliminar tweet por ID
+DELETE {{baseUrl}}/tweets/{{tweetId}}
+
+###
+
+### ⚠️ Error 404 — ID inexistente (o ya eliminado)
+DELETE {{baseUrl}}/tweets/id-que-no-existe-000

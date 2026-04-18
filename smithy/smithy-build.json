@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "sources": ["model"],
+  "maven": {
+    "dependencies": [
+      "software.amazon.smithy:smithy-model:1.47.0",
+      "software.amazon.smithy:smithy-aws-traits:1.47.0",
+      "software.amazon.smithy:smithy-validation-model:1.47.0",
+      "software.amazon.smithy:smithy-openapi:1.47.0",
+      "software.amazon.smithy:smithy-aws-apigateway-openapi:1.47.0"
+    ]
+  },
+  "plugins": {
+    "openapi": {
+      "service": "com.twitter.tweets#TweetsService",
+      "protocol": "aws.protocols#restJson1"
+    }
+  }
+}

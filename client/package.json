@@ -1,0 +1,13 @@
+{
+  "name": "tweets-microservice-client",
+  "version": "1.0.0",
+  "description": "Cliente Node.js para el microservicio de Tweets (contrato Smithy)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "demo": "node src/demo.js"
+  },
+  "dependencies": {
+    "node-fetch": "^2.7.0"
+  }
+}
