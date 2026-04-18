@@ -1,15 +1,21 @@
 # ═══════════════════════════════════════════════════════════════════════════════
 # Tweets Microservice — REST Client
-# Contrato definido en: smithy/model/tweets.smithy
+# Contrato definido en : smithy/model/tweets.smithy
+# OpenAPI spec generado: smithy/build/smithy/source/openapi/TweetsService.openapi.json
 #
 # Requiere la extensión "REST Client" de VS Code (humao.rest-client)
 # Servidor: node server/src/index.js  →  http://localhost:3000
+#
+# NOTA sobre la validación de Smithy:
+#   Cuando express-openapi-validator rechaza un request, la respuesta incluye:
+#   { "message": "...", "errors": [...] }   ← el array "errors" es la firma
+#   del validador generado por Smithy. Sin él, solo verías { "message": "..." }.
 # ═══════════════════════════════════════════════════════════════════════════════
 
 @baseUrl = http://localhost:3000
 
 # Reemplaza este valor con el id real devuelto por CreateTweet
-@tweetId = 74771a23-fbed-452c-9912-8b11f36ed85d
+@tweetId = 72477e66-896c-4089-9d44-3a358cf28312
 
 
 # ───────────────────────────────────────────────────────────────────────────────
@@ -57,7 +63,9 @@ Content-Type: application/json
 
 ###
 
-### ⚠️ Error 400 — mensaje vacío
+### ⚠️ [SMITHY] Error 400 — message vacío viola @length(min:1) del modelo
+# → Rechazado por express-openapi-validator ANTES de llegar al route handler
+# → Respuesta incluye "errors": [{ path: ".body.message", ... }]
 POST {{baseUrl}}/tweets
 Content-Type: application/json
 
@@ -68,7 +76,9 @@ Content-Type: application/json
 
 ###
 
-### ⚠️ Error 400 — falta userId
+### ⚠️ [SMITHY] Error 400 — falta userId, campo @required en el modelo
+# → Rechazado por express-openapi-validator ANTES de llegar al route handler
+# → Respuesta incluye "errors": [{ path: ".body.userId", ... }]
 POST {{baseUrl}}/tweets
 Content-Type: application/json
 
@@ -122,7 +132,8 @@ Content-Type: application/json
 
 ###
 
-### ⚠️ Error 400 — falta message
+### ⚠️ [SMITHY] Error 400 — falta message, campo @required en el modelo
+# → Rechazado por express-openapi-validator ANTES de llegar al route handler
 PUT {{baseUrl}}/tweets/{{tweetId}}
 Content-Type: application/json
 
@@ -150,3 +161,63 @@ DELETE {{baseUrl}}/tweets/{{tweetId}}
 
 ### ⚠️ Error 404 — ID inexistente (o ya eliminado)
 DELETE {{baseUrl}}/tweets/id-que-no-existe-000
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# VALIDACIÓN SMITHY — Casos que demuestan que el OpenAPI spec generado
+#                     por Smithy está activo como middleware de validación.
+#
+# Todas las respuestas de error aquí incluirán:
+#   { "message": "...", "errors": [{ "path": "...", "message": "...", ... }] }
+#
+# Spec: smithy/build/smithy/source/openapi/TweetsService.openapi.json
+# ───────────────────────────────────────────────────────────────────────────────
+
+### [SMITHY] message supera @length(max: 280) — 400 del validador OpenAPI
+# El modelo define: @length(min: 1, max: 280) sobre el campo message
+# El spec generado por Smithy lo traduce a: maxLength: 280, minLength: 1
+# La respuesta tendrá "errors" con path ".body.message"
+POST {{baseUrl}}/tweets
+Content-Type: application/json
+
+{
+  "userId": "user_001",
+  "message": "Este mensaje tiene más de 280 caracteres y debe ser rechazado automáticamente por el validador que Smithy generó en el spec OpenAPI. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam quis nostrud."
+}
+
+###
+
+### [SMITHY] message con exactamente 280 caracteres — debe pasar (201)
+# Caso límite: justo en el borde de @length(max: 280)
+POST {{baseUrl}}/tweets
+Content-Type: application/json
+
+{
+  "userId": "user_border",
+  "message": "Exactamente 280 chars: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo."
+}
+
+###
+
+### [SMITHY] Content-Type incorrecto — 415 del validador OpenAPI
+# El spec de Smithy define que el body debe ser application/json.
+# Enviar text/plain es rechazado automáticamente por el validador.
+POST {{baseUrl}}/tweets
+Content-Type: text/plain
+
+userId=user_001&message=esto no es JSON
+
+###
+
+### [SMITHY] Body completamente vacío — 400 del validador OpenAPI
+# El spec marca userId y message como required.
+# Sin body, el validador detecta que faltan ambos campos.
+POST {{baseUrl}}/tweets
+Content-Type: application/json
+
+###
+
+### [SMITHY] Ruta no definida en el spec — 404
+# El spec solo define /tweets y /tweets/{id}.
+# Cualquier otra ruta no existe en el contrato Smithy.
+GET {{baseUrl}}/tweets/foo/bar/baz
